@@ -1,0 +1,268 @@
+<!-- templates/result.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transaction Result | SecurePay</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Inherit base styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        background: #f8fafc;
+      }
+
+      .navbar {
+        background: #ffffff;
+        padding: 1.5rem 8%;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .result-container {
+        max-width: 800px;
+        margin: 100px auto 50px;
+        padding: 0 20px;
+      }
+
+      .result-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 3rem;
+        text-align: center;
+      }
+
+      .status-icon {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+        animation: iconEntrance 0.6s ease;
+      }
+
+      .success {
+        color: #10b981;
+      }
+
+      .failed {
+        color: #ef4444;
+      }
+
+      .result-title {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #1a202c;
+      }
+
+      .result-message {
+        color: #718096;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .transaction-details {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin: 2rem 0;
+        text-align: left;
+      }
+
+      .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.8rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .detail-label {
+        color: #4a5568;
+        font-weight: 500;
+      }
+
+      .detail-value {
+        color: #1a202c;
+        font-weight: 500;
+      }
+
+      .home-button {
+        background: #2563eb;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-top: 1rem;
+      }
+
+      .home-button:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+      }
+
+      @keyframes iconEntrance {
+        0% {
+          opacity: 0;
+          transform: scale(0.5);
+        }
+        80% {
+          transform: scale(1.1);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      footer {
+        background: #1a202c;
+        color: white;
+        padding: 5rem 8%;
+        margin-top: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo">
+        <i class="fas fa-shield-alt logo-icon"></i>
+        SecurePay
+      </div>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="#">Support</a>
+        <a href="{{ url_for('transaction') }}">New Transaction</a>
+      </div>
+    </nav>
+
+    <div class="result-container">
+      <div class="result-card">
+        {% if status == 'success' %}
+        <i class="fas fa-check-circle status-icon success"></i>
+        <h1 class="result-title">Payment Successful!</h1>
+        <p class="result-message">
+          Your transaction was completed securely and approved by our fraud
+          detection system
+        </p>
+        {% else %}
+        <i class="fas fa-times-circle status-icon failed"></i>
+        <h1 class="result-title">Payment Declined</h1>
+        <p class="result-message">
+          Transaction blocked by our security system: {{ reason }}
+        </p>
+        {% endif %}
+
+        <div class="transaction-details">
+          <div class="detail-item">
+            <span class="detail-label">Receiver:</span>
+            <span class="detail-value"
+              >{{ request.args.get('receiver', 'N/A') }}</span
+            >
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Amount:</span>
+            <span class="detail-value"
+              >${{ request.args.get('amount', '0.00') }}</span
+            >
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Card Number:</span>
+            <span class="detail-value"
+              >**** **** **** {{ request.args.get('card_number', '')[-4:]
+              }}</span
+            >
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Status:</span>
+            <span
+              class="detail-value"
+              style="color: {% if status == 'success' %}#10b981{% else %}#ef4444{% endif %};"
+            >
+              {{ status|upper }}
+            </span>
+          </div>
+        </div>
+
+        <div class="security-note">
+          <i
+            class="fas fa-shield-alt"
+            style="color: #2563eb; margin-right: 0.5rem"
+          ></i>
+          Protected by AI-powered fraud detection system
+        </div>
+
+        <a href="{{ url_for('index') }}" class="home-button">
+          <i class="fas fa-home"></i>
+          Return to Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Consistent Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>About SecurePay</h4>
+          <p>
+            Leading digital payment solution provider with cutting-edge security
+            features and global reach.
+          </p>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+          </div>
+        </div>
+        <div class="footer-section">
+          <h4>Company</h4>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+            <li><a href="#">Blog</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <ul class="footer-links">
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">API Reference</a></li>
+            <li><a href="#">Security</a></li>
+            <li><a href="#">Support</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <p>
+            24/7 Support Center<br />
+            support@securepay.com<br />
+            +1 (555) 123-4567
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

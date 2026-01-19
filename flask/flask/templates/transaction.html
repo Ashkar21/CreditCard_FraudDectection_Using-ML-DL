@@ -1,0 +1,307 @@
+<!-- templates/transaction.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Make Payment | SecurePay</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Inherit all base styles from index.html */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        background: #f8fafc;
+      }
+
+      .navbar {
+        background: #ffffff;
+        padding: 1.5rem 8%;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .transaction-container {
+        max-width: 800px;
+        margin: 100px auto 50px;
+        padding: 0 20px;
+      }
+
+      .transaction-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 3rem;
+      }
+
+      .transaction-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .transaction-title {
+        font-size: 2.2rem;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+      }
+
+      .transaction-subtitle {
+        color: #718096;
+        font-size: 1.1rem;
+      }
+
+      .payment-form {
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      .form-group {
+        position: relative;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #4a5568;
+        font-weight: 500;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .form-input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        outline: none;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .submit-button {
+        background: #2563eb;
+        color: white;
+        padding: 1.2rem 2rem;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+      }
+
+      .submit-button:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+      }
+
+      .security-notice {
+        text-align: center;
+        margin-top: 2rem;
+        color: #718096;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .lock-icon {
+        color: #2563eb;
+      }
+
+      footer {
+        background: #1a202c;
+        color: white;
+        padding: 5rem 8%;
+        margin-top: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo">
+        <i class="fas fa-shield-alt logo-icon"></i>
+        SecurePay
+      </div>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="#">Support</a>
+        <a href="{{ url_for('transaction') }}">New Transaction</a>
+      </div>
+    </nav>
+
+    <div class="transaction-container">
+      <div class="transaction-card">
+        <div class="transaction-header">
+          <h1 class="transaction-title">New Payment</h1>
+          <p class="transaction-subtitle">
+            Secured by AI-powered fraud detection
+          </p>
+        </div>
+
+        <form
+          action="{{ url_for('process_transaction') }}"
+          method="POST"
+          class="payment-form"
+        >
+          <div class="form-group">
+            <label class="form-label">Receiver's Account</label>
+            <input
+              type="text"
+              name="receiver"
+              class="form-input"
+              placeholder="Enter receiver's email or ID"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Amount</label>
+            <div
+              class="form-input"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding-left: 2.5rem;
+              "
+            >
+              <span style="color: #718096">$</span>
+              <input
+                type="number"
+                name="amount"
+                class="form-input"
+                style="border: none; padding: 0; flex-grow: 1"
+                placeholder="0.00"
+                step="0.01"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Card Number</label>
+              <input
+                type="text"
+                name="card_number"
+                class="form-input"
+                placeholder="4242 4242 4242 4242"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Expiry Date</label>
+              <input type="month" name="expiry" class="form-input" required />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">CVV</label>
+              <input
+                type="text"
+                name="cvv"
+                class="form-input"
+                placeholder="123"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Cardholder Name</label>
+              <input
+                type="text"
+                name="cardholder"
+                class="form-input"
+                placeholder="John Doe"
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="submit-button">
+            <i class="fas fa-lock" style="margin-right: 0.8rem"></i>
+            Submit Payment
+          </button>
+
+          <div class="security-notice">
+            <i class="fas fa-shield-alt lock-icon"></i>
+            Your payment is protected with 256-bit encryption
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer from index.html -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>About SecurePay</h4>
+          <p>
+            Leading digital payment solution provider with cutting-edge security
+            features and global reach.
+          </p>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+          </div>
+        </div>
+        <div class="footer-section">
+          <h4>Company</h4>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+            <li><a href="#">Blog</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <ul class="footer-links">
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">API Reference</a></li>
+            <li><a href="#">Security</a></li>
+            <li><a href="#">Support</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <p>
+            24/7 Support Center<br />
+            support@securepay.com<br />
+            +1 (555) 123-4567
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
